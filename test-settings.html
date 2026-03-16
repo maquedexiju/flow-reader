@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>测试设置</title>
+</head>
+<body>
+    <h1>设置测试</h1>
+    <button onclick="testSettings()">测试设置</button>
+    <div id="result"></div>
+    <script>
+        function testSettings() {
+            try {
+                const settings = JSON.parse(localStorage.getItem('settings') || '{}');
+                document.getElementById('result').innerHTML = `
+                    <h2>当前设置:</h2>
+                    <pre>${JSON.stringify(settings, null, 2)}</pre>
+                    <h3>导出设置:</h3>
+                    <pre>${JSON.stringify(settings.export || '未设置', null, 2)}</pre>
+                `;
+            } catch(e) {
+                document.getElementById('result').innerHTML = '无法读取设置';
+            }
+        }
+    </script>
+</body>
+</html>

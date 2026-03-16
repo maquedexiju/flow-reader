@@ -1,0 +1,8 @@
+version: '3.8'
+
+services:
+  flow-reader:
+    image: flow-reader:1.1
+    restart: always
+    ports:
+      - 7127:3000

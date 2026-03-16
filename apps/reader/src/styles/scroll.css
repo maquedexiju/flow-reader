@@ -1,0 +1,12 @@
+/* 滚动模式下的容器样式 */
+.epub-container {
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  height: 100% !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+/* 平滑滚动 */
+.epub-container {
+  scroll-behavior: smooth;
+}

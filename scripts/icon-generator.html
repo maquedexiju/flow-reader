@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flow Icon Generator</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    h1 {
+      color: #333;
+    }
+    .icon-container {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin: 20px 0;
+    }
+    .icon-item {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    .icon-item h3 {
+      margin: 0 0 10px 0;
+      font-size: 14px;
+      color: #666;
+    }
+    canvas {
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      margin: 10px 0;
+    }
+    button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    button:hover {
+      opacity: 0.9;
+    }
+    .instructions {
+      background: #e3f2fd;
+      padding: 15px;
+      border-radius: 8px;
+      margin: 20px 0;
+    }
+    .instructions h3 {
+      margin-top: 0;
+    }
+    .instructions ol {
+      margin: 10px 0;
+      padding-left: 20px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Flow 应用图标生成器</h1>
+
+  <div class="instructions">
+    <h3>使用说明：</h3>
+    <ol>
+      <li>点击每个"下载 PNG"按钮下载图标</li>
+      <li>将下载的文件重命名为对应的名字（如 192.png）</li>
+      <li>替换 apps/reader/public/icons/ 目录下的空白图标</li>
+      <li>刷新浏览器缓存（Ctrl+F5 或 Cmd+Shift+R）</li>
+    </ol>
+  </div>
+
+  <div class="icon-container">
+    <div class="icon-item">
+      <h3>192x192 (标准)</h3>
+      <canvas id="canvas-192" width="192" height="192"></canvas>
+      <br>
+      <button onclick="downloadPNG('canvas-192', '192.png')">下载 PNG</button>
+    </div>
+
+    <div class="icon-item">
+      <h3>512x512 (标准)</h3>
+      <canvas id="canvas-512" width="512" height="512"></canvas>
+      <br>
+      <button onclick="downloadPNG('canvas-512', '512.png')">下载 PNG</button>
+    </div>
+
+    <div class="icon-item">
+      <h3>192x192 (Maskable)</h3>
+      <canvas id="canvas-maskable-192" width="192" height="192"></canvas>
+      <br>
+      <button onclick="downloadPNG('canvas-maskable-192', 'maskable-192.png')">下载 PNG</button>
+    </div>
+
+    <div class="icon-item">
+      <h3>512x512 (Maskable)</h3>
+      <canvas id="canvas-maskable-512" width="512" height="512"></canvas>
+      <br>
+      <button onclick="downloadPNG('canvas-maskable-512', 'maskable-512.png')">下载 PNG</button>
+    </div>
+  </div>
+
+  <script>
+    // 绘制标准图标
+    function drawIcon(canvasId, size, isMaskable) {
+      const canvas = document.getElementById(canvasId);
+      const ctx = canvas.getContext('2d');
+
+      // 渐变背景
+      const gradient = ctx.createLinearGradient(0, 0, size, size);
+      gradient.addColorStop(0, '#667eea');
+      gradient.addColorStop(1, '#764ba2');
+
+      // 绘制背景
+      if (isMaskable) {
+        // Maskable 图标 - 全填充，圆角较小
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, size, size);
+      } else {
+        // 标准图标 - 圆角矩形
+        const radius = size * 0.2;
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.moveTo(radius, 0);
+        ctx.lineTo(size - radius, 0);
+        ctx.quadraticCurveTo(size, 0, size, radius);
+        ctx.lineTo(size, size - radius);
+        ctx.quadraticCurveTo(size, size, size - radius, size);
+        ctx.lineTo(radius, size);
+        ctx.quadraticCurveTo(0, size, 0, size - radius);
+        ctx.lineTo(0, radius);
+        ctx.quadraticCurveTo(0, 0, radius, 0);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // 绘制 "F" 字母
+      ctx.fillStyle = 'white';
+      ctx.font = `bold ${size * (isMaskable ? 0.35 : 0.45)}px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('F', size / 2, size / 2 + size * 0.02);
+    }
+
+    // 下载 PNG
+    function downloadPNG(canvasId, filename) {
+      const canvas = document.getElementById(canvasId);
+      const link = document.createElement('a');
+      link.download = filename;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    // 绘制所有图标
+    drawIcon('canvas-192', 192, false);
+    drawIcon('canvas-512', 512, false);
+    drawIcon('canvas-maskable-192', 192, true);
+    drawIcon('canvas-maskable-512', 512, true);
+  </script>
+</body>
+</html>

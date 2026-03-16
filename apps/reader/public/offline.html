@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>离线模式 - Flow</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      border-radius: 24px;
+      padding: 48px 40px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    }
+
+    .icon {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 24px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+    }
+
+    h1 {
+      font-size: 24px;
+      color: #1a1a2e;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    p {
+      color: #6b7280;
+      font-size: 16px;
+      line-height: 1.6;
+      margin-bottom: 32px;
+    }
+
+    .books-section {
+      text-align: left;
+      margin-bottom: 32px;
+    }
+
+    .books-section h2 {
+      font-size: 14px;
+      color: #9ca3af;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 16px;
+    }
+
+    .book-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .book-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      background: #f9fafb;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .book-item:hover {
+      background: #f3f4f6;
+    }
+
+    .book-cover {
+      width: 40px;
+      height: 56px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 4px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .book-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .book-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: #1f2937;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .book-status {
+      font-size: 12px;
+      color: #10b981;
+      margin-top: 2px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    button {
+      flex: 1;
+      padding: 14px 24px;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px -5px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-secondary {
+      background: #f3f4f6;
+      color: #4b5563;
+    }
+
+    .btn-secondary:hover {
+      background: #e5e7eb;
+    }
+
+    .offline-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: #fee2e2;
+      color: #dc2626;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      margin-bottom: 20px;
+    }
+
+    .offline-badge::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      background: #dc2626;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .tips {
+      margin-top: 24px;
+      padding: 16px;
+      background: #eff6ff;
+      border-radius: 12px;
+      font-size: 13px;
+      color: #1e40af;
+      line-height: 1.5;
+    }
+
+    .tips strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    /* 加载动画 */
+    .loading {
+      display: none;
+    }
+
+    .loading.active {
+      display: block;
+    }
+
+    .spinner {
+      width: 24px;
+      height: 24px;
+      border: 3px solid #e5e7eb;
+      border-top-color: #667eea;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="offline-badge">离线模式</div>
+
+    <div class="icon">📚</div>
+
+    <h1>您已离线</h1>
+    <p>当前没有网络连接，但您仍可以阅读已下载的书籍。</p>
+
+    <div class="books-section">
+      <h2>最近阅读</h2>
+      <div class="book-list" id="bookList">
+        <div class="loading active" id="loading">
+          <div class="spinner"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-secondary" onclick="goHome()">返回首页</button>
+      <button class="btn-primary" onclick="retryConnection()">重试连接</button>
+    </div>
+
+    <div class="tips">
+      <strong>💡 提示</strong>
+      在有网络时访问过的页面会自动缓存，下次离线时也能正常阅读。
+    </div>
+  </div>
+
+  <script>
+    // 检测网络状态
+    function updateOnlineStatus() {
+      if (navigator.onLine) {
+        // 恢复在线，自动刷新
+        window.location.reload();
+      }
+    }
+
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
+
+    // 返回首页
+    function goHome() {
+      window.location.href = '/';
+    }
+
+    // 重试连接
+    function retryConnection() {
+      if (navigator.onLine) {
+        window.location.reload();
+      } else {
+        // 显示提示
+        const btn = document.querySelector('.btn-primary');
+        const originalText = btn.textContent;
+        btn.textContent = '仍离线...';
+        setTimeout(() => {
+          btn.textContent = originalText;
+        }, 2000);
+      }
+    }
+
+    // 尝试从 IndexedDB 读取最近阅读的书籍
+    async function loadRecentBooks() {
+      const bookList = document.getElementById('bookList');
+      const loading = document.getElementById('loading');
+
+      try {
+        // 尝试访问应用的 IndexedDB
+        const dbs = await window.indexedDB.databases();
+        const flowDb = dbs.find(db => db.name === 'flow-reader');
+
+        if (!flowDb) {
+          showEmptyState();
+          return;
+        }
+
+        // 这里简化处理，实际项目中可以更详细地读取 IndexedDB
+        // 由于同源策略，这里只是示例
+        setTimeout(() => {
+          loading.classList.remove('active');
+          bookList.innerHTML = `
+            <div class="book-item" onclick="goHome()">
+              <div class="book-cover">📖</div>
+              <div class="book-info">
+                <div class="book-title">前往书架查看</div>
+                <div class="book-status">✓ 离线可用</div>
+              </div>
+            </div>
+          `;
+        }, 500);
+      } catch (e) {
+        showEmptyState();
+      }
+    }
+
+    function showEmptyState() {
+      const bookList = document.getElementById('bookList');
+      const loading = document.getElementById('loading');
+      loading.classList.remove('active');
+      bookList.innerHTML = `
+        <div class="book-item" onclick="goHome()">
+          <div class="book-cover">📖</div>
+          <div class="book-info">
+            <div class="book-title">前往书架查看已缓存的书籍</div>
+            <div class="book-status">✓ 离线可用</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 页面加载完成后尝试读取书籍
+    document.addEventListener('DOMContentLoaded', loadRecentBooks);
+
+    // 监听 Service Worker 消息
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener('message', (event) => {
+        if (event.data && event.data.type === 'OFFLINE_READY') {
+          console.log('[Offline] App is ready for offline use');
+        }
+      });
+    }
+  </script>
+</body>
+</html>
